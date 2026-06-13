@@ -1,10 +1,24 @@
 import os
+import sys
 import tkinter as tk
 from tkinter import messagebox
-import qrcode
-from PIL import Image
 
-# qrcode docummentation: https://pypi.org/project/qrcode/
+try:
+    import qrcode
+    from PIL import Image
+except ImportError as exc:
+    root = tk.Tk()
+    root.withdraw()
+    missing = str(exc).split("named ")[-1].strip("'\" ")
+    messagebox.showerror(
+        "Missing Dependency",
+        f"Required Python module is not installed: {missing}\n\n"
+        "Install it with:\n"
+        "python -m pip install qrcode pillow"
+    )
+    sys.exit(1)
+
+# qrcode documentation: https://pypi.org/project/qrcode/
 Window_resolution = "370x210"
 default_file_name = "qrcode.png"
 
@@ -31,19 +45,19 @@ def get_qr_size(data):
 
 # Main QR code generation logic
 def generate_qr():
-    url = entry.get().strip()
+    QRData = entry.get().strip()
     img_name = name_entry.get().strip()
-    if not url:
-        messagebox.showerror("Input Error", "Please enter a URL.")
+    if not QRData:
+        messagebox.showerror("Input Error", "Please enter a QRData.")
         return
-    size = get_qr_size(url)
+    size = get_qr_size(QRData)
     qr = qrcode.QRCode(
         version=None,  # Let qrcode determine best version
         error_correction=qrcode.constants.ERROR_CORRECT_M,
         box_size=2,
         border=4,
     )
-    qr.add_data(url)
+    qr.add_data(QRData)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white").convert('RGB')
     if img_name:
@@ -69,8 +83,8 @@ frame = tk.Frame(root, padx=20, pady=20)
 frame.pack(fill=tk.BOTH, expand=True)
 
 
-# URL label and entry
-label = tk.Label(frame, text="Enter URL:")
+# QRData label and entry
+label = tk.Label(frame, text="Enter Data/URL/Link:")
 label.pack(anchor="w")
 entry = tk.Entry(frame, width=40)
 entry.pack(pady=(0, 10))
